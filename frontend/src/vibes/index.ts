@@ -10,3 +10,5 @@ export { Modal } from "./Modal";
 export { ColumnBase } from "./ColumnBase";
 export { ItemTable } from "./ItemTable";
 export { Pagination } from "./Pagination";
+export { Toast, useToast } from "./Toast";
+export type { ToastMessage, ToastVariant } from "./Toast";

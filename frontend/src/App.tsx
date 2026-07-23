@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Sidebar from "./components/Sidebar";
 import HistoryPage from "./pages/HistoryPage";
+import CategoryPage from "./pages/CategoryPage"
 import { COLORS } from "./constants/colors";
 
 function App() {
@@ -23,16 +24,29 @@ function App() {
     setIsSidebarCollapsed(!isSidebarCollapsed);
   };
 
+  const handleNavigate = (page: string) => {
+    if (page === "category" && window.location.search) {
+      window.history.replaceState(
+        {},
+        "",
+        `${window.location.pathname}${window.location.hash}`,
+      );
+    }
+
+    setCurrentPage(page);
+  };
+
   return (
     <div style={appStyle}>
       <Sidebar
         currentPage={currentPage}
-        onNavigate={setCurrentPage}
+        onNavigate={handleNavigate}
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={handleToggleSidebar}
       />
       <main style={mainStyle}>
         {currentPage === "history" && <HistoryPage />}
+        {currentPage === "category" && <CategoryPage />}
       </main>
     </div>
   );
