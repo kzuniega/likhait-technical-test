@@ -5,6 +5,8 @@ class Expense < ApplicationRecord
 
   scope :active, -> { where(deleted_at: nil) }
 
+  scope :prevent_future_date , -> { where(date: ..Date.current) }
+
   def soft_delete!
     transaction do
       update!(deleted_at: Time.current)
