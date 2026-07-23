@@ -8,12 +8,14 @@ import { formatCurrency, formatDate } from "../utils/expenseUtils";
 import { getCategoryEmoji } from "../constants/categoryEmojis";
 import { COLORS } from "../constants/colors";
 import { Button, Modal, Pagination } from "../vibes";
+import type { ToastVariant } from "../vibes";
 import { ExpenseForm } from "./ExpenseForm.tsx";
 import { deleteExpense, updateExpense } from "../services/api";
 
 interface CalendarExpenseTableProps {
   expenses: Expense[];
   onExpenseUpdated: () => void;
+  onToast: (message: string, variant?: ToastVariant) => void;
 }
 
 const ITEMS_PER_PAGE = 10;
@@ -21,6 +23,7 @@ const ITEMS_PER_PAGE = 10;
 export function CalendarExpenseTable({
   expenses,
   onExpenseUpdated,
+  onToast,
 }: CalendarExpenseTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
@@ -50,9 +53,13 @@ export function CalendarExpenseTable({
       setIsDeleteModalOpen(false);
       setDeletingExpense(null);
       onExpenseUpdated();
+      onToast("Expense deleted successfully");
     } catch (error) {
       console.error("Failed to delete expense:", error);
-      alert("Failed to delete expense");
+      onToast(
+        error instanceof Error ? error.message : "Failed to delete expense",
+        "error",
+      );
     }
   };
 
@@ -63,8 +70,13 @@ export function CalendarExpenseTable({
       setIsEditModalOpen(false);
       setEditingExpense(null);
       onExpenseUpdated();
+      onToast("Expense updated successfully");
     } catch (error) {
       console.error("Failed to update expense:", error);
+      onToast(
+        error instanceof Error ? error.message : "Failed to update expense",
+        "error",
+      );
       throw error;
     }
   };

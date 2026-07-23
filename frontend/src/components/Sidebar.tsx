@@ -93,7 +93,7 @@ const Sidebar: React.FC<SidebarProps> = ({
     alignItems: "center",
     justifyContent: isCollapsed ? "center" : "flex-start",
     gap: "16px",
-    background: currentPage === "history" ? COLORS.primary.p03 : "transparent",
+    background: "transparent",
     border: "none",
     cursor: "pointer",
     fontSize: "18px",
@@ -140,7 +140,11 @@ const Sidebar: React.FC<SidebarProps> = ({
 
       <nav style={navStyle}>
         <button
-          style={navItemStyle}
+          style={{
+            ...navItemStyle,
+            background:
+              currentPage === "history" ? COLORS.primary.p03 : "transparent",
+          }}
           onClick={() => onNavigate?.("history")}
           onMouseEnter={(e) => {
             if (currentPage !== "history") {
@@ -167,6 +171,38 @@ const Sidebar: React.FC<SidebarProps> = ({
             <line x1="3" y1="10" x2="21" y2="10" />
           </svg>
           <span style={navTextStyle}>History</span>
+        </button>
+
+        <button
+          style={{
+            ...navItemStyle,
+            background:
+              currentPage === "category" ? COLORS.primary.p03 : "transparent",
+          }}
+          onClick={() => onNavigate?.("category")}
+          onMouseEnter={(e) => {
+            if (currentPage !== "category") {
+              e.currentTarget.style.background = COLORS.primary.p02;
+            }
+          }}
+          onMouseLeave={(e) => {
+            if (currentPage !== "category") {
+              e.currentTarget.style.background = "transparent";
+            }
+          }}
+        >
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3H4a1 1 0 0 0-1 1v5.59A2 2 0 0 0 3.59 11l9.59 9.59a2 2 0 0 0 2.82 0l4.59-4.59a2 2 0 0 0 0-2.59Z" />
+            <circle cx="7.5" cy="7.5" r="1" />
+          </svg>
+          <span style={navTextStyle}>Category</span>
         </button>
       </nav>
     </aside>

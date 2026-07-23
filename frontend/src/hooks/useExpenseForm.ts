@@ -20,10 +20,12 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
   });
 
   const [errors, setErrors] = useState<Partial<ExpenseFormData>>({});
+  const [submissionError, setSubmissionError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleChange = (field: keyof ExpenseFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
+    if (submissionError) setSubmissionError("");
     // Clear error for this field when user starts typing
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: undefined }));
@@ -61,6 +63,7 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
     }
 
     setIsSubmitting(true);
+    setSubmissionError("");
     try {
       await onSubmit(formData);
       // Reset form on success
@@ -73,6 +76,17 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
       setErrors({});
     } catch (error) {
       console.error("Form submission error:", error);
+      const message =
+        error instanceof Error ? error.message : "Failed to save expense";
+      const matchingField = (
+        Object.keys(formData) as Array<keyof ExpenseFormData>
+      ).find((field) => message.toLowerCase().startsWith(field));
+
+      if (matchingField) {
+        setErrors({ [matchingField]: message });
+      } else {
+        setSubmissionError(message);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -91,6 +105,7 @@ export function useExpenseForm({ initialData, onSubmit }: UseExpenseFormProps) {
   return {
     formData,
     errors,
+    submissionError,
     isSubmitting,
     handleChange,
     handleSubmit,
