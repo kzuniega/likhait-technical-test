@@ -6,13 +6,14 @@ import { MonthNavigation } from "../components/MonthNavigation";
 import CategoryBreakdown from "../components/CategoryBreakdown";
 import { CalendarExpenseTable } from "../components/CalendarExpenseTable";
 import { ExpenseForm } from "../components/ExpenseForm";
-import { Modal, Button } from "../vibes";
+import { Modal, Button, Toast, useToast } from "../vibes";
 import { COLORS } from "../constants/colors";
 
 const HistoryPage: React.FC = () => {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const { toast, showToast, dismissToast } = useToast();
 
   // Get year and month from URL params, default to current date if not provided
   const getInitialYearMonth = () => {
@@ -76,8 +77,13 @@ const HistoryPage: React.FC = () => {
       await createExpense(data);
       setIsModalOpen(false);
       fetchExpenses();
+      showToast("Expense created successfully");
     } catch (error) {
       console.error("Error creating expense:", error);
+      showToast(
+        error instanceof Error ? error.message : "Failed to create expense",
+        "error",
+      );
       throw error;
     }
   };
@@ -173,6 +179,7 @@ const HistoryPage: React.FC = () => {
               <CalendarExpenseTable
                 expenses={expenses}
                 onExpenseUpdated={fetchExpenses}
+                onToast={showToast}
               />
             </div>
           </>
@@ -189,6 +196,8 @@ const HistoryPage: React.FC = () => {
           onCancel={() => setIsModalOpen(false)}
         />
       </Modal>
+
+      <Toast toast={toast} onClose={dismissToast} />
     </div>
   );
 };
