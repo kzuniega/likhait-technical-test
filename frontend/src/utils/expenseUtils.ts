@@ -29,6 +29,47 @@ export function formatDate(date: Date): string {
 }
 
 /**
+ * Get the current year and month for expense history navigation.
+ */
+export function getCurrentExpensePeriod(date = new Date()) {
+  return {
+    year: date.getFullYear(),
+    month: date.getMonth() + 1,
+  };
+}
+
+/**
+ * Check whether an expense history period is after the current month.
+ */
+export function isFutureExpensePeriod(
+  year: number,
+  month: number,
+  currentPeriod = getCurrentExpensePeriod(),
+): boolean {
+  return (
+    year > currentPeriod.year ||
+    (year === currentPeriod.year && month > currentPeriod.month)
+  );
+}
+
+/**
+ * Check whether a year/month pair can be used for expense history.
+ */
+export function isValidExpensePeriod(
+  year: number,
+  month: number,
+  currentPeriod = getCurrentExpensePeriod(),
+): boolean {
+  return (
+    Number.isInteger(year) &&
+    Number.isInteger(month) &&
+    month >= 1 &&
+    month <= 12 &&
+    !isFutureExpensePeriod(year, month, currentPeriod)
+  );
+}
+
+/**
  * Get days in month
  */
 export function getDaysInMonth(year: number, month: number): number {

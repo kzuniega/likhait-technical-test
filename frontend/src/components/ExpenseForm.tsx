@@ -21,7 +21,14 @@ export function ExpenseForm({
   onCancel,
   submitLabel = "Add Expense",
 }: ExpenseFormProps) {
-  const { formData, errors, isSubmitting, handleChange, handleSubmit } =
+  const {
+    formData,
+    errors,
+    submissionError,
+    isSubmitting,
+    handleChange,
+    handleSubmit,
+  } =
     useExpenseForm({
       initialData,
       onSubmit,
@@ -109,6 +116,15 @@ export function ExpenseForm({
         fullWidth
         required
       />
+
+      {submissionError && (
+        <div
+          role="alert"
+          style={{ color: "#dc2626", fontSize: "0.875rem", marginTop: "-0.5rem" }}
+        >
+          {submissionError}
+        </div>
+      )}
 
       <div style={buttonGroupStyle}>
         <Button
