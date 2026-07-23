@@ -8,12 +8,19 @@ import { CalendarExpenseTable } from "../components/CalendarExpenseTable";
 import { ExpenseForm } from "../components/ExpenseForm";
 import { Modal, Button, Toast, useToast } from "../vibes";
 import { COLORS } from "../constants/colors";
+import {
+  getCurrentExpensePeriod,
+  isFutureExpensePeriod,
+  isValidExpensePeriod,
+} from "../utils/expenseUtils";
 
 const HistoryPage: React.FC = () => {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { toast, showToast, dismissToast } = useToast();
+
+  const currentPeriod = getCurrentExpensePeriod();
 
   // Get year and month from URL params, default to current date if not provided
   const getInitialYearMonth = () => {
@@ -22,10 +29,23 @@ const HistoryPage: React.FC = () => {
     const yearParam = params.get("year");
     const monthParam = params.get("month");
 
-    return {
-      year: yearParam ? parseInt(yearParam) : currentDate.getFullYear(),
-      month: monthParam ? parseInt(monthParam) : currentDate.getMonth() + 1,
-    };
+    const year = yearParam ? Number(yearParam) : currentDate.getFullYear();
+    const month = monthParam ? Number(monthParam) : currentDate.getMonth() + 1;
+
+    if (
+      !Number.isInteger(year) ||
+      !Number.isInteger(month) ||
+      month < 1 ||
+      month > 12 ||
+      !isValidExpensePeriod(year, month, currentPeriod)
+    ) {
+      return {
+        year: currentDate.getFullYear(),
+        month: currentDate.getMonth() + 1,
+      };
+    }
+
+    return { year, month };
   };
 
   const initial = getInitialYearMonth();
@@ -63,13 +83,29 @@ const HistoryPage: React.FC = () => {
   };
 
   const handleYearChange = (year: number) => {
+    if (year > currentPeriod.year) {
+      showToast("You cannot view future expense history", "error");
+      return;
+    }
+
+    const month =
+      year === currentPeriod.year
+        ? Math.min(selectedMonth, currentPeriod.month)
+        : selectedMonth;
     setSelectedYear(year);
-    updateURL(year, selectedMonth);
+    setSelectedMonth(month);
+    updateURL(year, month);
   };
 
-  const handleMonthChange = (month: number) => {
+  const handleMonthChange = (month: number, year = selectedYear) => {
+    if (isFutureExpensePeriod(year, month, currentPeriod)) {
+      showToast("You cannot view future expense history", "error");
+      return;
+    }
+
+    setSelectedYear(year);
     setSelectedMonth(month);
-    updateURL(selectedYear, month);
+    updateURL(year, month);
   };
 
   const handleAddExpense = async (data: ExpenseFormData) => {
